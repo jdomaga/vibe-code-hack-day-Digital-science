@@ -1,14 +1,16 @@
 /**
  * Base class for all game units
- * Represents a fantasy unit with combat stats
+ * Represents a bird unit with ecological traits and visual assets
  */
 class GameUnit {
-    constructor(name, health, attack, armour, description = '') {
+    constructor(name, eggs, hunger, foraging, storage, description = '', imageKey = '') {
         this.name = name;
-        this.health = health;
-        this.attack = attack;
-        this.armour = armour;
+        this.eggs = eggs;           // Number of eggs the bird can lay
+        this.hunger = hunger;       // How quickly the bird gets hungry
+        this.foraging = foraging;   // Ability to find food
+        this.storage = storage;     // Ability to store food/resources
         this.description = description;
+        this.imageKey = imageKey; // Key for the image asset
     }
     
     /**
@@ -19,10 +21,17 @@ class GameUnit {
     }
     
     /**
-     * Get combat stats as formatted string
+     * Get image key for asset loading
+     */
+    getImageKey() {
+        return this.imageKey;
+    }
+    
+    /**
+     * Get ecological stats as formatted string
      */
     getStats() {
-        return `HP: ${this.health} | ATK: ${this.attack} | ARM: ${this.armour}`;
+        return `Eggs: ${this.eggs} | Hunger: ${this.hunger} | Foraging: ${this.foraging} | Storage: ${this.storage}`;
     }
     
     /**
@@ -33,27 +42,32 @@ class GameUnit {
     }
     
     /**
-     * Calculate damage dealt to another unit
+     * Calculate foraging success rate
      */
-    calculateDamage(targetUnit) {
-        const baseDamage = this.attack;
-        const mitigatedDamage = Math.max(1, baseDamage - targetUnit.armour);
-        return mitigatedDamage;
+    calculateForagingSuccess() {
+        // Higher foraging means better success rate
+        return Math.min(95, this.foraging * 2); // Cap at 95% success
     }
     
     /**
-     * Take damage from an attack
+     * Calculate how much food can be stored
      */
-    takeDamage(damage) {
-        this.health = Math.max(0, this.health - damage);
-        return this.health <= 0;
+    getStorageCapacity() {
+        return this.storage * 10; // Each storage point = 10 food units
     }
     
     /**
-     * Check if unit is alive
+     * Check if bird can survive (has low hunger)
      */
-    isAlive() {
-        return this.health > 0;
+    canSurvive() {
+        return this.hunger <= 80; // Survives if hunger is 80 or below
+    }
+    
+    /**
+     * Calculate reproduction potential
+     */
+    getReproductionRate() {
+        return this.eggs; // Direct correlation with egg count
     }
     
     /**
@@ -65,133 +79,148 @@ class GameUnit {
 }
 
 /**
- * Dragon Knight - Heavy melee unit with high health and armor
+ * California Quail - Quick ground bird with balanced stats
  */
-class DragonKnight extends GameUnit {
+class CaliforniaQuail extends GameUnit {
     constructor() {
         super(
-            'Dragon Knight',
-            120,  // High health
-            85,   // Good attack
-            25,   // High armor
-            'Elite heavy cavalry riding armored dragons'
+            'California Quail',
+            12,   // Moderate egg production
+            45,   // Moderate hunger level
+            75,   // Good foraging ability
+            60,   // Decent storage capacity
+            'Swift ground birds with distinctive feather plumes',
+            'californiaQuail' // Image key
         );
     }
 }
 
 /**
- * Elven Archer - Ranged unit with high attack but low armor
+ * Bluejay - Intelligent aerial unit with high foraging
  */
-class ElvenArcher extends GameUnit {
+class Bluejay extends GameUnit {
     constructor() {
         super(
-            'Elven Archer',
-            70,   // Moderate health
-            95,   // High attack
-            10,   // Low armor
-            'Swift archers with deadly precision'
+            'Bluejay',
+            8,    // Lower egg production
+            35,   // Low hunger level
+            95,   // Excellent foraging ability
+            40,   // Lower storage capacity
+            'Clever birds known for their intelligence and agility',
+            'blujay' // Image key
         );
     }
 }
 
 /**
- * Dwarven Ironbreaker - Tank unit with highest armor
+ * Hummingbird - Tiny but incredibly fast unit
  */
-class DwarvenIronbreaker extends GameUnit {
+class Hummingbird extends GameUnit {
     constructor() {
         super(
-            'Dwarven Ironbreaker',
-            100,  // Good health
-            70,   // Moderate attack
-            35,   // Highest armor
-            'Heavily armored dwarven warriors'
+            'Hummingbird',
+            2,    // Very low egg production
+            85,   // High hunger level (fast metabolism)
+            110,  // Highest foraging ability
+            15,   // Very low storage capacity
+            'Tiny birds with incredible speed and precision',
+            'hummingbird' // Image key
         );
     }
 }
 
 /**
- * War Wizard - Magical unit with high attack but very low armor
+ * Victoria Crown Pigeon - Majestic bird with high reproduction and storage
  */
-class WarWizard extends GameUnit {
+class VictoriaCrownPigeon extends GameUnit {
     constructor() {
         super(
-            'War Wizard',
-            60,   // Low health
-            110,  // Highest attack
-            5,    // Very low armor
-            'Powerful spellcasters wielding destructive magic'
+            'Victoria Crown Pigeon',
+            18,   // High egg production
+            25,   // Low hunger level
+            70,   // Good foraging ability
+            85,   // High storage capacity
+            'Large, regal pigeons with impressive crowns',
+            'victoriaCrownedPigeon' // Image key
         );
     }
 }
 
 /**
- * Orc Berserker - High damage unit with moderate stats
+ * Turkey - Large ground bird with high storage capacity
  */
-class OrcBerserker extends GameUnit {
+class Turkey extends GameUnit {
     constructor() {
         super(
-            'Orc Berserker',
-            90,   // Good health
-            90,   // High attack
-            15,   // Low armor
-            'Savage warriors driven by bloodlust'
+            'Turkey',
+            15,   // Good egg production
+            40,   // Moderate hunger level
+            50,   // Lower foraging ability
+            95,   // Highest storage capacity
+            'Large, sturdy ground birds with impressive size',
+            'turkey' // Image key
         );
     }
 }
 
 /**
- * Pegasus Rider - Fast unit with balanced stats
+ * Penguin - Hardy aquatic bird with excellent survival traits
  */
-class PegasusRider extends GameUnit {
+class Penguin extends GameUnit {
     constructor() {
         super(
-            'Pegasus Rider',
-            80,   // Moderate health
-            80,   // Good attack
-            20,   // Moderate armor
-            'Aerial cavalry mounted on winged horses'
+            'Penguin',
+            10,   // Moderate egg production
+            20,   // Very low hunger level (efficient)
+            60,   // Moderate foraging ability
+            90,   // Excellent storage capacity
+            'Tough aquatic birds adapted to harsh conditions',
+            'penguin' // Image key
         );
     }
 }
 
 /**
- * Troll Siege Engine - Massive unit with high health but slow attack
+ * Robin - Common songbird with balanced abilities
  */
-class TrollSiegeEngine extends GameUnit {
+class Robin extends GameUnit {
     constructor() {
         super(
-            'Troll Siege Engine',
-            150,  // Highest health
-            60,   // Lower attack
-            30,   // High armor
-            'Massive trolls carrying siege equipment'
+            'Robin',
+            14,   // Good egg production
+            50,   // Moderate hunger level
+            80,   // High foraging ability
+            45,   // Moderate storage capacity
+            'Cheerful songbirds with surprising tenacity',
+            'robin' // Image key
         );
     }
 }
 
 /**
- * Undead Necromancer - Support unit with life steal abilities
+ * Budgie - Small parrot with special communication abilities
  */
-class UndeadNecromancer extends GameUnit {
+class Budgie extends GameUnit {
     constructor() {
         super(
-            'Undead Necromancer',
-            75,   // Moderate health
-            75,   // Moderate attack
-            12,   // Low armor
-            'Dark sorcerers commanding undead legions'
+            'Budgie',
+            10,   // Moderate egg production
+            55,   // Moderate hunger level
+            65,   // Good foraging ability
+            35,   // Lower storage capacity
+            'Small, colorful parrots with remarkable intelligence',
+            'budgie' // Image key
         );
     }
     
     /**
-     * Special ability: Life steal on attacks
+     * Special ability: Social Learning - improved foraging through communication
      */
-    calculateDamage(targetUnit) {
-        const damage = super.calculateDamage(targetUnit);
-        // Heal for 25% of damage dealt (capped at max health)
-        const healing = Math.floor(damage * 0.25);
-        this.health = Math.min(this.health + healing, 75); // 75 is base health
-        return damage;
+    calculateForagingSuccess() {
+        // Budgies get bonus foraging success due to social learning
+        const baseSuccess = super.calculateForagingSuccess();
+        const socialBonus = 15; // 15% bonus for social learning
+        return Math.min(95, baseSuccess + socialBonus);
     }
 }
 
@@ -199,13 +228,13 @@ class UndeadNecromancer extends GameUnit {
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         GameUnit,
-        DragonKnight,
-        ElvenArcher,
-        DwarvenIronbreaker,
-        WarWizard,
-        OrcBerserker,
-        PegasusRider,
-        TrollSiegeEngine,
-        UndeadNecromancer
+        CaliforniaQuail,
+        Bluejay,
+        Hummingbird,
+        VictoriaCrownPigeon,
+        Turkey,
+        Penguin,
+        Robin,
+        Budgie
     };
 }

@@ -147,7 +147,7 @@ class UIManager {
     // Create game title and difficulty info
     createGameHeader(difficulty = 'easy') {
         // Game title
-        const title = this.scene.add.text(this.centerX, 50, 'Card Matching Memory Game', {
+        const title = this.scene.add.text(this.centerX, 50, 'Bird Kingdom', {
             fontSize: '24px',
             fill: '#ecf0f1',
             fontFamily: 'Arial'

@@ -23,11 +23,27 @@ class GameScene extends Phaser.Scene {
     }
     
     preload() {
-        // Create card textures
-        this.createCardTextures();
+        // Load background image
+        this.load.image('background', 'assets/images/background.png');
+        
+        // Load bird images
+        this.load.image('californiaQuail', 'assets/images/californiaQuail.png');
+        this.load.image('blujay', 'assets/images/blujay.png');
+        this.load.image('hummingbird', 'assets/images/hummingbird.png');
+        this.load.image('victoriaCrownedPigeon', 'assets/images/victoriaCrownedPigeon.png');
+        this.load.image('turkey', 'assets/images/turkey.png');
+        this.load.image('penguin', 'assets/images/penguin.png');
+        this.load.image('robin', 'assets/images/robin.png');
+        this.load.image('budgie', 'assets/images/budgie.png');
     }
     
     create() {
+        // Add background image
+        this.createBackground();
+        
+        // Create card textures after images have loaded
+        this.createCardTextures();
+        
         // Initialize components
         this.initializeComponents();
         
@@ -67,6 +83,27 @@ class GameScene extends Phaser.Scene {
             .generateTexture('card-matched', this.cardWidth, this.cardHeight);
     }
     
+    createBackground() {
+        // Add background image and scale it to fit the canvas
+        const canvasWidth = this.sys.game.config.width;
+        const canvasHeight = this.sys.game.config.height;
+        
+        this.background = this.add.image(canvasWidth / 2, canvasHeight / 2, 'background')
+            .setOrigin(0.5, 0.5);
+        
+        // Scale the background to cover the entire canvas while maintaining aspect ratio
+        const scaleX = canvasWidth / this.background.width;
+        const scaleY = canvasHeight / this.background.height;
+        const scale = Math.max(scaleX, scaleY); // Use Math.max to cover entire canvas
+        
+        this.background.setScale(scale);
+        
+        // Send background to back so other elements appear on top
+        this.background.setDepth(-1);
+        
+        console.log('Background image added and scaled to fit canvas');
+    }
+    
     initializeComponents() {
         console.log('Initializing game components...');
         this.cardGrid = new CardGrid(this, this.difficulty, this.cardWidth, this.cardHeight, this.cardSpacing);
@@ -77,7 +114,7 @@ class GameScene extends Phaser.Scene {
     
     createMatchedUnitsDisplay() {
         // Create title for matched units
-        this.matchedUnitsTitle = this.add.text(50, 120, 'Matched Units:', {
+        this.matchedUnitsTitle = this.add.text(50, 120, 'Matched birds:', {
             fontSize: '16px',
             fill: '#ecf0f1',
             fontFamily: 'Arial',

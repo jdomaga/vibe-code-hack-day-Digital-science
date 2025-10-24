@@ -4,9 +4,10 @@
     "description": "A 2D card matching memory game built with Phaser.js",
     "main": "index.html",
     "scripts": {
-        "start": "python3 -m http.server 8000",
+        "start": "http-server -p 8080 -a localhost --cors -c-1",
         "serve": "python3 -m http.server 8000",
-        "dev": "python3 -m http.server 8000"
+        "dev": "http-server -p 8080 -a localhost --cors -c-1",
+        "python": "python3 -m http.server 8000"
     },
     "keywords": [
         "phaser",

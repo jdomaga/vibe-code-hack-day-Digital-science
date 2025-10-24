@@ -48,23 +48,23 @@ class CardGrid {
         const totalCards = rows * cols;
         const totalPairs = totalCards / 2;
         
-        // Fantasy unit classes for matching
-        const fantasyUnitClasses = [
-            UndeadNecromancer,
-            PegasusRider, 
-            TrollSiegeEngine,
-            OrcBerserker,
-            WarWizard,
-            DwarvenIronbreaker,
-            ElvenArcher,
-            DragonKnight
+        // Bird unit classes for matching
+        const birdUnitClasses = [
+            Budgie,
+            Robin, 
+            Penguin,
+            Turkey,
+            VictoriaCrownPigeon,
+            Hummingbird,
+            Bluejay,
+            CaliforniaQuail
         ];
         
         // Create pairs by instantiating unit classes
         const values = [];
         for (let i = 0; i < totalPairs; i++) {
-            const unitClassIndex = i % fantasyUnitClasses.length;
-            const UnitClass = fantasyUnitClasses[unitClassIndex];
+            const unitClassIndex = i % birdUnitClasses.length;
+            const UnitClass = birdUnitClasses[unitClassIndex];
             const unit1 = new UnitClass();
             const unit2 = new UnitClass();
             values.push(unit1, unit2); // Add pair
