@@ -1,0 +1,272 @@
+/**
+ * Refactored GameScene - Now uses modular components for cleaner, maintainable code
+ */
+class GameScene extends Phaser.Scene {
+    constructor() {
+        super({ key: 'GameScene' });
+        
+        // Game configuration
+        this.cardWidth = 80;
+        this.cardHeight = 100;
+        this.cardSpacing = 30; // Increased spacing for more visible gaps
+        this.difficulty = 'easy';
+        
+        // Game state
+        this.flippedCards = [];
+        this.isCheckingMatch = false;
+        this.matchedUnits = []; // Track list of matched unit names
+        
+        // Component instances
+        this.cardGrid = null;
+        this.gameAnimations = null;
+        this.uiManager = null;
+    }
+    
+    preload() {
+        // Create card textures
+        this.createCardTextures();
+    }
+    
+    create() {
+        // Initialize components
+        this.initializeComponents();
+        
+        // Create UI
+        this.uiManager.createGameHeader(this.difficulty);
+        
+        // Create matched units display
+        this.createMatchedUnitsDisplay();
+        
+        // Create and display card grid
+        this.startNewGame();
+    }
+    
+    createCardTextures() {
+        // Card back (face down) - with border for better spacing visibility
+        this.add.graphics()
+            .fillStyle(0x3498db)
+            .fillRect(0, 0, this.cardWidth, this.cardHeight)
+            .lineStyle(2, 0x2c3e50)
+            .strokeRect(0, 0, this.cardWidth, this.cardHeight)
+            .generateTexture('card-back', this.cardWidth, this.cardHeight);
+            
+        // Card front template - with border
+        this.add.graphics()
+            .fillStyle(0xecf0f1)
+            .fillRect(0, 0, this.cardWidth, this.cardHeight)
+            .lineStyle(2, 0x2c3e50)
+            .strokeRect(0, 0, this.cardWidth, this.cardHeight)
+            .generateTexture('card-front', this.cardWidth, this.cardHeight);
+            
+        // Matched card template (green) - with border
+        this.add.graphics()
+            .fillStyle(0x27ae60)
+            .fillRect(0, 0, this.cardWidth, this.cardHeight)
+            .lineStyle(2, 0x2c3e50)
+            .strokeRect(0, 0, this.cardWidth, this.cardHeight)
+            .generateTexture('card-matched', this.cardWidth, this.cardHeight);
+    }
+    
+    initializeComponents() {
+        console.log('Initializing game components...');
+        this.cardGrid = new CardGrid(this, this.difficulty, this.cardWidth, this.cardHeight, this.cardSpacing);
+        this.gameAnimations = new GameAnimations(this);
+        this.uiManager = new UIManager(this);
+        console.log('Components initialized successfully');
+    }
+    
+    createMatchedUnitsDisplay() {
+        // Create title for matched units
+        this.matchedUnitsTitle = this.add.text(50, 120, 'Matched Units:', {
+            fontSize: '16px',
+            fill: '#ecf0f1',
+            fontFamily: 'Arial',
+            fontStyle: 'bold'
+        });
+        
+        // Create count display
+        this.matchedUnitsCount = this.add.text(180, 120, '(0)', {
+            fontSize: '16px',
+            fill: '#95a5a6',
+            fontFamily: 'Arial'
+        });
+        
+        // Create text object for the list of matched units
+        this.matchedUnitsText = this.add.text(50, 145, '', {
+            fontSize: '11px',
+            fill: '#bdc3c7',
+            fontFamily: 'Arial',
+            lineSpacing: 2,
+            wordWrap: { width: 350, useAdvancedWrap: true }
+        });
+        
+        this.updateMatchedUnitsDisplay();
+    }
+    
+    updateMatchedUnitsDisplay() {
+        // Update count
+        this.matchedUnitsCount.setText(`(${this.matchedUnits.length})`);
+        
+        if (this.matchedUnits.length === 0) {
+            this.matchedUnitsText.setText('None yet...');
+        } else {
+            // Create numbered list of matched units with stats
+            const displayText = this.matchedUnits.map((unit, index) => 
+                `${index + 1}. ${unit.getDisplayName()}\n   ${unit.getStats()}`
+            ).join('\n\n');
+            this.matchedUnitsText.setText(displayText);
+        }
+    }
+    
+    startNewGame() {
+        console.log('Starting new game...');
+        
+        // Reset game state
+        this.flippedCards = [];
+        this.isCheckingMatch = false;
+        this.matchedUnits = []; // Clear matched units list
+        
+        // Clear existing UI elements
+        this.uiManager.clearMessagesByContent('Congratulations');
+        this.uiManager.removeNewGameButton();
+        
+        // Update matched units display
+        this.updateMatchedUnitsDisplay();
+        
+        console.log('Creating new card grid...');
+        // Create new card grid with entrance animation
+        this.cardGrid.createGrid();
+        this.cardGrid.animateGridEntrance();
+        
+        console.log('New game started successfully!');
+    }
+    
+    // Card click handler - called by Card component
+    onCardClick(card) {
+        // Prevent clicking if already checking a match or card conditions
+        if (this.isCheckingMatch || card.isFlipped || card.isMatched) {
+            return;
+        }
+        
+        // Prevent selecting more than 2 cards
+        if (this.flippedCards.length >= 2) {
+            return;
+        }
+        
+        // Flip the card and add to flipped cards
+        card.flip(true);
+        this.flippedCards.push(card);
+        
+        console.log('Card clicked:', card.value, 'Flipped cards:', this.flippedCards.length);
+        
+        // Check for match when 2 cards are flipped
+        if (this.flippedCards.length === 2) {
+            this.isCheckingMatch = true;
+            this.cardGrid.setAllCardsClickable(false); // Disable all clicks during check
+            
+            this.time.delayedCall(250, () => {
+                this.checkForMatch();
+            });
+        }
+    }
+    
+    checkForMatch() {
+        const [card1, card2] = this.flippedCards;
+        
+        // Compare GameUnit instances by their class constructor name
+        if (card1.value.constructor.name === card2.value.constructor.name) {
+            // Match found!
+            console.log('Match found!', card1.value.getDisplayName());
+            
+            // Add the matched unit object to our list for stats display
+            this.matchedUnits.push(card1.value);
+            this.updateMatchedUnitsDisplay();
+            
+            // Mark cards as matched
+            card1.setMatched(true);
+            card2.setMatched(true);
+            
+            // Check for win condition
+            if (this.cardGrid.isGridComplete()) {
+                this.time.delayedCall(500, () => {
+                    this.handleGameWin();
+                });
+            }
+        } else {
+            // No match, flip cards back
+            console.log('No match');
+            card1.flip(false);
+            card2.flip(false);
+        }
+        
+        // Reset for next turn
+        this.flippedCards = [];
+        this.isCheckingMatch = false;
+        this.cardGrid.setAllCardsClickable(true); // Re-enable clicks
+    }
+    
+    handleGameWin() {
+        console.log('Game won! All pairs matched.');
+        
+        // Animate cards out of the way, then show win message
+        const animationType = 'scatter'; // Can easily change: 'scatter', 'spiral', 'bounce', 'slide'
+        
+        this.gameAnimations.animateCardsForWin(
+            this.cardGrid.getAllCards(),
+            animationType,
+            () => {
+                // Show win message after animation
+                this.uiManager.showWinMessage(() => {
+                    // Show new game button after win message
+                    this.uiManager.createNewGameButton(() => {
+                        this.handleNewGameClick();
+                    });
+                });
+            }
+        );
+    }
+    
+    handleNewGameClick() {
+        console.log('New game button clicked - starting new game process');
+        
+        // Remove button and start new game
+        this.uiManager.removeNewGameButton(() => {
+            console.log('New game button removed, starting grid cleanup');
+            
+            // For debugging: try immediate cleanup first
+            this.startNewGameImmediate();
+        });
+    }
+    
+    startNewGameImmediate() {
+        console.log('Starting immediate new game (no animations)');
+        this.cardGrid.destroyGrid();
+        this.startNewGame();
+    }
+    
+    // Clear matched units display when starting completely fresh
+    clearMatchedUnitsDisplay() {
+        if (this.matchedUnitsTitle) {
+            this.matchedUnitsTitle.destroy();
+        }
+        if (this.matchedUnitsText) {
+            this.matchedUnitsText.destroy();
+        }
+    }
+    
+    // Method to change difficulty (for future use)
+    changeDifficulty(newDifficulty) {
+        this.difficulty = newDifficulty;
+        this.cardGrid.difficulty = newDifficulty;
+        this.uiManager.updateDifficultyDisplay(newDifficulty);
+    }
+    
+    // Method to change animation type (for future use)
+    changeAnimationType(animationType) {
+        this.animationType = animationType;
+    }
+    
+    update() {
+        // Game loop - currently not needed but available for future features
+    }
+}

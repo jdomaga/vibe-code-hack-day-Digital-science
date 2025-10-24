@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Card Matching Memory Game</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        background-color: #2c3e50;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      #game-container {
+        text-align: center;
+      }
+
+      h1 {
+        color: #ecf0f1;
+        margin-bottom: 20px;
+      }
+
+      canvas {
+        border: 2px solid #34495e;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container">
+      <h1>Card Matching Memory Game</h1>
+      <div id="game"></div>
+    </div>
+
+    <!-- Phaser.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+
+    <!-- Component files -->
+    <script src="src/components/GameUnit.js"></script>
+    <script src="src/components/Card.js"></script>
+    <script src="src/components/CardGrid.js"></script>
+    <script src="src/components/GameAnimations.js"></script>
+    <script src="src/components/UIManager.js"></script>
+
+    <!-- Game files -->
+    <script src="src/scenes/GameScene.js"></script>
+    <script src="src/game.js"></script>
+  </body>
+</html>
