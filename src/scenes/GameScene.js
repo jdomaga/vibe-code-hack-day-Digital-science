@@ -16,6 +16,11 @@ class GameScene extends Phaser.Scene {
         this.isCheckingMatch = false;
         this.matchedUnits = []; // Track list of matched unit names
         
+        // Food management system
+        this.currentFood = 100;    // Starting food amount
+        this.maxStorage = 100;     // Starting storage capacity
+        this.foodPerFlip = 10;     // Food cost per card flip
+        
         // Component instances
         this.cardGrid = null;
         this.gameAnimations = null;
@@ -113,8 +118,11 @@ class GameScene extends Phaser.Scene {
     }
     
     createMatchedUnitsDisplay() {
+        // Create food management display
+        this.createFoodDisplay();
+        
         // Create title for matched units
-        this.matchedUnitsTitle = this.add.text(50, 120, 'Matched birds:', {
+        this.matchedUnitsTitle = this.add.text(50, 200, 'Matched birds:', {
             fontSize: '16px',
             fill: '#ecf0f1',
             fontFamily: 'Arial',
@@ -122,14 +130,14 @@ class GameScene extends Phaser.Scene {
         });
         
         // Create count display
-        this.matchedUnitsCount = this.add.text(180, 120, '(0)', {
+        this.matchedUnitsCount = this.add.text(180, 200, '(0)', {
             fontSize: '16px',
             fill: '#95a5a6',
             fontFamily: 'Arial'
         });
         
         // Create text object for the list of matched units
-        this.matchedUnitsText = this.add.text(50, 145, '', {
+        this.matchedUnitsText = this.add.text(50, 225, '', {
             fontSize: '11px',
             fill: '#bdc3c7',
             fontFamily: 'Arial',
@@ -138,6 +146,77 @@ class GameScene extends Phaser.Scene {
         });
         
         this.updateMatchedUnitsDisplay();
+    }
+    
+    createFoodDisplay() {
+        // Food counter
+        this.foodTitle = this.add.text(50, 120, 'Food:', {
+            fontSize: '16px',
+            fill: '#f39c12',
+            fontFamily: 'Arial',
+            fontStyle: 'bold'
+        });
+        
+        this.foodText = this.add.text(110, 120, `${this.currentFood}/${this.maxStorage}`, {
+            fontSize: '16px',
+            fill: '#f1c40f',
+            fontFamily: 'Arial'
+        });
+        
+        // Storage capacity display
+        this.storageTitle = this.add.text(50, 145, 'Storage:', {
+            fontSize: '16px',
+            fill: '#3498db',
+            fontFamily: 'Arial',
+            fontStyle: 'bold'
+        });
+        
+        this.storageText = this.add.text(130, 145, `${this.maxStorage}`, {
+            fontSize: '16px',
+            fill: '#5dade2',
+            fontFamily: 'Arial'
+        });
+        
+        // Cost per flip display
+        this.costTitle = this.add.text(50, 170, 'Cost per flip:', {
+            fontSize: '14px',
+            fill: '#e67e22',
+            fontFamily: 'Arial'
+        });
+        
+        this.costText = this.add.text(160, 170, `${this.foodPerFlip} food`, {
+            fontSize: '14px',
+            fill: '#e74c3c',
+            fontFamily: 'Arial'
+        });
+    }
+    
+    updateFoodDisplay() {
+        if (this.foodText) {
+            this.foodText.setText(`${this.currentFood}/${this.maxStorage}`);
+        }
+        if (this.storageText) {
+            this.storageText.setText(`${this.maxStorage}`);
+        }
+    }
+    
+    canAffordFlip() {
+        return this.currentFood >= this.foodPerFlip;
+    }
+    
+    spendFood(amount) {
+        this.currentFood = Math.max(0, this.currentFood - amount);
+        this.updateFoodDisplay();
+    }
+    
+    gainFood(amount) {
+        this.currentFood = Math.min(this.maxStorage, this.currentFood + amount);
+        this.updateFoodDisplay();
+    }
+    
+    increaseStorage(amount) {
+        this.maxStorage += amount;
+        this.updateFoodDisplay();
     }
     
     updateMatchedUnitsDisplay() {
@@ -190,6 +269,16 @@ class GameScene extends Phaser.Scene {
             return;
         }
         
+        // Check if player can afford to flip a card
+        if (!this.canAffordFlip()) {
+            console.log('Not enough food to flip card!');
+            // Could add visual feedback here later
+            return;
+        }
+        
+        // Spend food for the flip
+        this.spendFood(this.foodPerFlip);
+        
         // Flip the card and add to flipped cards
         card.flip(true);
         this.flippedCards.push(card);
@@ -218,6 +307,19 @@ class GameScene extends Phaser.Scene {
             // Add the matched unit object to our list for stats display
             this.matchedUnits.push(card1.value);
             this.updateMatchedUnitsDisplay();
+            
+            // Apply food and storage rewards based on bird traits
+            const matchedBird = card1.value;
+            const foragingBonus = matchedBird.foraging || 5; // Food gained
+            const storageBonus = matchedBird.storage || 2;   // Storage capacity increase
+            
+            // Gain food from foraging
+            this.gainFood(foragingBonus);
+            
+            // Increase storage capacity
+            this.increaseStorage(storageBonus);
+            
+            console.log(`Matched ${matchedBird.getDisplayName()}! Gained ${foragingBonus} food, +${storageBonus} storage capacity`);
             
             // Mark cards as matched
             card1.setMatched(true);
